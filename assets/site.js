@@ -1,9 +1,26 @@
 window.__cats=["bridge", "bridge", "peb", "peb", "peb", "vessel"];
 
 (function(){
+var head=document.querySelector('.site-head');
+if(head){var onScroll=function(){head.classList.toggle('scrolled',window.scrollY>8);};
+window.addEventListener('scroll',onScroll,{passive:true});onScroll();}
 var b=document.querySelector('.burger'),d=document.getElementById('drawer');
-if(b&&d){b.addEventListener('click',function(){var open=d.hidden;d.hidden=!open;
-b.setAttribute('aria-expanded',String(open));b.setAttribute('aria-label',open?'Close menu':'Open menu');});}
+if(b&&d){var closeTimer=null;
+function setOpen(open,focus){clearTimeout(closeTimer);
+b.setAttribute('aria-expanded',String(open));
+b.setAttribute('aria-label',open?'Close menu':'Open menu');
+document.body.classList.toggle('nav-open',open);
+if(open){d.hidden=false;requestAnimationFrame(function(){requestAnimationFrame(function(){d.classList.add('open');});});
+if(focus){var first=d.querySelector('a');if(first)first.focus();}}
+else{d.classList.remove('open');
+closeTimer=setTimeout(function(){d.hidden=true;},260);
+if(focus)b.focus();}}
+b.addEventListener('click',function(){setOpen(d.hidden||!d.classList.contains('open'),false);});
+d.addEventListener('click',function(e){if(e.target.closest('a'))setOpen(false,false);});
+document.addEventListener('keydown',function(e){
+if(e.key==='Escape'&&d.classList.contains('open'))setOpen(false,true);});
+window.addEventListener('resize',function(){
+if(window.innerWidth>1220&&d.classList.contains('open'))setOpen(false,false);});}
 var input=document.querySelector('[data-filter-input]'),cards=[].slice.call(document.querySelectorAll('#catalogue .card'));
 var chips=[].slice.call(document.querySelectorAll('[data-filter]')),active='all';
 function apply(){var q=input?input.value.toLowerCase():'';
