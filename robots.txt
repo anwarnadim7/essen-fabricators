@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://essen-fabricators.zpage.in/sitemap.xml
